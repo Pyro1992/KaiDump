@@ -37,7 +37,7 @@ OBJECTS     := $(SOURCES:%.c=$(BUILD)/%.o)
 
 APP_TITLE   := KaiDump
 APP_AUTHOR  := TomDom
-APP_VERSION := 1.0.8
+APP_VERSION := 1.0.9
 CFLAGS      += -DKAIDUMP_VERSION=\"$(APP_VERSION)\"
 
 all: $(TARGET).nro
