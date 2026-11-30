@@ -36,8 +36,8 @@ SOURCES     := $(APP_SOURCES) $(MTP_SOURCES)
 OBJECTS     := $(SOURCES:%.c=$(BUILD)/%.o)
 
 APP_TITLE   := KaiDump
-APP_AUTHOR  := TomDom
-APP_VERSION := 1.0.9
+APP_AUTHOR  := Pyro1992
+APP_VERSION := 1.1.0-mod
 CFLAGS      += -DKAIDUMP_VERSION=\"$(APP_VERSION)\"
 
 all: $(TARGET).nro
