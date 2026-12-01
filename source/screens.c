@@ -39,7 +39,7 @@ static int draw_button_hint(int x, const char *button, const char *action) {
 
 static void draw_exit_hint(void) {
     const char *button = "+";
-    const char *action = "Exit";
+    const char *action = TR("Exit", "Beenden");
     int button_width = uiTextWidth(18, button) + 22;
     if (button_width < 34) button_width = 34;
     int total_width = button_width + 10 + uiTextWidth(18, action);
@@ -71,8 +71,8 @@ static void draw_header(const char *section) {
     const bool kaihen = hosversionIsKaiHEN();
     const bool kaihen_ready = kaihen && (!g.kaihen_checked || g.kaihen_ready);
     const char *hen_text = !kaihen
-        ? "kaiHEN not detected"
-        : kaihen_ready ? "kaiHEN connected" : "kaiHEN update required";
+        ? TR("kaiHEN not detected", "kaiHEN nicht erkannt")
+        : kaihen_ready ? TR("kaiHEN connected", "kaiHEN verbunden") : TR("kaiHEN update required", "kaiHEN-Update erforderlich");
     int hen_width = uiTextWidth(17, hen_text) + 28;
     uiFillRoundedRect(1218 - hen_width, 18, hen_width, 32, 16,
                       kaihen_ready ? COLOR_ACCENT_DARK
@@ -92,31 +92,31 @@ static void draw_empty_state(const char *title, const char *message,
 }
 
 void draw_kaihen_error(const KaihenCompatibility *check) {
-    const char *title = "kaiHEN update required";
+    const char *title = TR("kaiHEN update required", "kaiHEN-Update erforderlich");
     const char *message =
-        "KaiDump needs kaiHEN 20261117b or newer (protocol 7).";
+        TR("KaiDump needs kaiHEN 20261117b or newer (protocol 7).", "KaiDump benötigt kaiHEN 20261117b oder neuer (Protokoll 7).");
     const char *action =
-        "Update kaiHEN, rerun its bootstrap, then launch KaiDump again.";
+        TR("Update kaiHEN, rerun its bootstrap, then launch KaiDump again.", "kaiHEN aktualisieren, Bootstrap erneut ausführen und KaiDump neu starten.");
 
     if (check->reason == KAIHEN_NOT_DETECTED) {
-        title = "kaiHEN was not detected";
-        message = "KaiDump must be launched from hbmenu under kaiHEN.";
-        action = "Start kaiHEN and hbmenu, then launch KaiDump again.";
+        title = TR("kaiHEN was not detected", "kaiHEN wurde nicht erkannt");
+        message = TR("KaiDump must be launched from hbmenu under kaiHEN.", "KaiDump muss aus hbmenu unter kaiHEN gestartet werden.");
+        action = TR("Start kaiHEN and hbmenu, then launch KaiDump again.", "kaiHEN und hbmenu starten und KaiDump erneut öffnen.");
     } else if (check->reason == KAIHEN_INITIALIZATION_FAILED) {
-        title = "kaiHEN did not start correctly";
-        message = "The installed version is new enough, but HEN initialization failed.";
-        action = "Check KaiDump.log, then rerun the kaiHEN bootstrap.";
+        title = TR("kaiHEN did not start correctly", "kaiHEN ist nicht korrekt gestartet");
+        message = TR("The installed version is new enough, but HEN initialization failed.", "Die installierte Version ist neu genug, aber die HEN-Initialisierung ist fehlgeschlagen.");
+        action = TR("Check KaiDump.log, then rerun the kaiHEN bootstrap.", "KaiDump.log prüfen und den kaiHEN-Bootstrap erneut ausführen.");
     } else if (check->reason == KAIHEN_LOADER_OVERRIDE_MISSING) {
-        title = "ExeFS access is unavailable";
-        message = "kaiHEN did not pass its fsp-ldr session to KaiDump.";
-        action = "Update kaiHEN and rerun its bootstrap before trying again.";
+        title = TR("ExeFS access is unavailable", "ExeFS-Zugriff nicht verfügbar");
+        message = TR("kaiHEN did not pass its fsp-ldr session to KaiDump.", "kaiHEN hat die fsp-ldr-Session nicht an KaiDump übergeben.");
+        action = TR("Update kaiHEN and rerun its bootstrap before trying again.", "kaiHEN aktualisieren und den Bootstrap vor einem erneuten Versuch ausführen.");
     } else if (check->reason == KAIHEN_STATUS_UNAVAILABLE) {
-        title = "Could not verify kaiHEN";
-        message = "KaiDump could not read the current HEN protocol status.";
-        action = "Update kaiHEN and rerun its bootstrap before trying again.";
+        title = TR("Could not verify kaiHEN", "kaiHEN konnte nicht geprüft werden");
+        message = TR("KaiDump could not read the current HEN protocol status.", "KaiDump konnte den aktuellen HEN-Protokollstatus nicht lesen.");
+        action = TR("Update kaiHEN and rerun its bootstrap before trying again.", "kaiHEN aktualisieren und den Bootstrap vor einem erneuten Versuch ausführen.");
     }
 
-    draw_header("Compatibility check");
+    draw_header(TR("Compatibility check", "Kompatibilitätsprüfung"));
     draw_panel(178, 154, 924, 382);
     uiFillRoundedRect(606, 190, 68, 68, 34, UI_RGBA(89, 39, 47, 255));
     uiDrawText(629, 201, 32, COLOR_ERROR, "!");
@@ -129,13 +129,13 @@ void draw_kaihen_error(const KaihenCompatibility *check) {
 
     if (check->reason == KAIHEN_INITIALIZATION_FAILED) {
         char result[96];
-        snprintf(result, sizeof(result), "Initialization result 0x%08x",
+        snprintf(result, sizeof(result), TR("Initialization result 0x%08x", "Initialisierungsergebnis 0x%08x"),
                  check->initialization_result);
         uiDrawText(640 - uiTextWidth(16, result) / 2, 443, 16,
                    COLOR_SUBTLE, result);
     } else if (check->protocol_version) {
         char protocol[96];
-        snprintf(protocol, sizeof(protocol), "Detected protocol %u  /  required %u",
+        snprintf(protocol, sizeof(protocol), TR("Detected protocol %u  /  required %u", "Erkanntes Protokoll %u  /  benötigt %u"),
                  check->protocol_version, KAIDUMP_MIN_HEN_PROTOCOL);
         uiDrawText(640 - uiTextWidth(16, protocol) / 2, 443, 16,
                    COLOR_SUBTLE, protocol);
@@ -147,9 +147,9 @@ void draw_kaihen_error(const KaihenCompatibility *check) {
 }
 
 void draw_loading(void) {
-    draw_header("Starting");
-    draw_empty_state("Loading titles",
-                     "Reading the accessible software on this console...",
+    draw_header(TR("Starting", "Starte"));
+    draw_empty_state(TR("Loading titles", "Lade Titel"),
+                     TR("Reading the accessible software on this console...", "Lese verfügbare Software auf dieser Konsole..."),
                      COLOR_ACCENT);
     uiEndFrame();
 }
@@ -157,18 +157,18 @@ void draw_loading(void) {
 static void draw_titles(void) {
     load_visible_metadata();
     load_grid_icons();
-    draw_header("Installed titles");
+    draw_header(TR("Installed titles", "Installierte Titel"));
 
     if (R_FAILED(g.init_result) || R_FAILED(g.list_result)) {
         Result result = R_FAILED(g.init_result) ? g.init_result : g.list_result;
-        draw_empty_state("Could not load titles",
-                         "Press X to retry the title service.", COLOR_ERROR);
+        draw_empty_state(TR("Could not load titles", "Titel konnten nicht geladen werden"),
+                         TR("Press X to retry the title service.", "X drücken, um den Titel-Dienst erneut zu versuchen."), COLOR_ERROR);
         uiDrawTextf(510, 405, 16, COLOR_SUBTLE,
-                    "Result 0x%08x  /  module %u  /  description %u",
+                    TR("Result 0x%08x  /  module %u  /  description %u", "Ergebnis 0x%08x  /  Modul %u  /  Beschreibung %u"),
                     result, R_MODULE(result), R_DESCRIPTION(result));
     } else if (!g.count) {
-        draw_empty_state("No accessible titles",
-                         "Install a game or insert a game card, then refresh.",
+        draw_empty_state(TR("No accessible titles", "Keine verfügbaren Titel"),
+                         TR("Install a game or insert a game card, then refresh.", "Spiel installieren oder Gamecard einlegen und aktualisieren."),
                          COLOR_WARNING);
     } else {
         s32 page = g.selected / ROWS_PER_PAGE;
@@ -177,9 +177,9 @@ static void draw_titles(void) {
         s32 last = first + ROWS_PER_PAGE;
         if (last > g.count) last = g.count;
 
-        uiDrawTextf(54, 108, 18, COLOR_MUTED, "%d accessible titles", g.count);
+        uiDrawTextf(54, 108, 18, COLOR_MUTED, TR("%d accessible titles", "%d verfügbare Titel"), g.count);
         char page_text[48];
-        snprintf(page_text, sizeof(page_text), "Page %d of %d", page + 1, pages);
+        snprintf(page_text, sizeof(page_text), TR("Page %d of %d", "Seite %d von %d"), page + 1, pages);
         uiDrawText(1226 - uiTextWidth(18, page_text), 108, 18,
                    COLOR_MUTED, page_text);
         draw_panel(54, 139, 1172, 474);
@@ -207,7 +207,7 @@ static void draw_titles(void) {
                     uiDrawText(x + 91, y + 61, 42, COLOR_SUBTLE, "?");
                 }
                 const char *name = app->title[0]
-                    ? app->title : "Title unavailable";
+                    ? app->title : TR("Title unavailable", "Titel nicht verfügbar");
                 int name_width = uiTextWidth(15, name);
                 int name_x = name_width < 190
                     ? x + (214 - name_width) / 2 : x + 12;
@@ -226,7 +226,7 @@ static void draw_titles(void) {
                     uiFillRoundedRect(66, y, 5, 40, 2, COLOR_ACCENT);
                 }
                 const char *name = app->title[0]
-                    ? app->title : "Title unavailable";
+                    ? app->title : TR("Title unavailable", "Titel nicht verfügbar");
                 uiDrawTextEllipsized(88, y + 7, 21,
                                      app->title[0] ? COLOR_TEXT : COLOR_MUTED,
                                      name, 760);
@@ -240,11 +240,11 @@ static void draw_titles(void) {
     }
 
     int footer_x = draw_footer("-",
-                               g.title_grid ? "List view" : "Tile view",
-                               "L / R", "Page", "D-Pad",
-                               g.title_grid ? "Navigate" : "Scroll",
-                               "A", "Select");
-    draw_button_hint(footer_x, "X", "Refresh");
+                               g.title_grid ? TR("List view", "Listenansicht") : TR("Tile view", "Kachelansicht"),
+                               "L / R", TR("Page", "Seite"), "D-Pad",
+                               g.title_grid ? TR("Navigate", "Navigieren") : TR("Scroll", "Scrollen"),
+                               "A", TR("Select", "Auswählen"));
+    draw_button_hint(footer_x, "X", TR("Refresh", "Aktualisieren"));
     draw_exit_hint();
     uiEndFrame();
 }
@@ -268,39 +268,39 @@ static uint32_t content_type_color(ContentKind kind) {
 static const char *content_choice_name(const ContentChoice *choice) {
     switch (choice->kind) {
         case CONTENT_GAME: return "Game";
-        case CONTENT_BASE: return "Base game";
+        case CONTENT_BASE: return TR("Base game", "Basisspiel");
         case CONTENT_DLC: return "DLC";
-        default: return "Content";
+        default: return TR("Content", "Inhalt");
     }
 }
 
 static void draw_details(void) {
     Application *app = &g.applications[g.selected];
-    draw_header("Title details");
+    draw_header(TR("Title details", "Titel-Details"));
 
     draw_panel(54, 112, 1172, 106);
     uiDrawTextEllipsized(78, 128, 31, COLOR_TEXT,
-                         app->title[0] ? app->title : "Title unavailable", 850);
-    uiDrawTextf(78, 174, 17, COLOR_MUTED, "Title ID  %016llX",
+                         app->title[0] ? app->title : TR("Title unavailable", "Titel nicht verfügbar"), 850);
+    uiDrawTextf(78, 174, 17, COLOR_MUTED, TR("Title ID  %016llX", "Titel-ID  %016llX"),
                 (unsigned long long)app->record.application_id);
     if (app->version[0]) {
         char version[64];
-        snprintf(version, sizeof(version), "Version  %s", app->version);
+        snprintf(version, sizeof(version), TR("Version  %s", "Version  %s"), app->version);
         uiDrawText(1198 - uiTextWidth(17, version), 174, 17,
                    COLOR_MUTED, version);
     }
 
     draw_panel(54, 235, 755, 378);
-    uiDrawText(78, 254, 22, COLOR_TEXT, "Select content");
+    uiDrawText(78, 254, 22, COLOR_TEXT, TR("Select content", "Inhalt auswählen"));
     uiDrawTextf(785 - uiTextWidth(16, "00 selected"), 259, 16,
                 selected_content_count() ? COLOR_ACCENT : COLOR_ERROR,
-                "%d selected", selected_content_count());
+                TR("%d selected", "%d ausgewählt"), selected_content_count());
     if (R_FAILED(g.details_result)) {
         uiDrawTextf(78, 300, 18, COLOR_ERROR,
-                    "Content metadata failed: 0x%08x", g.details_result);
+                    TR("Content metadata failed: 0x%08x", "Inhalts-Metadaten fehlgeschlagen: 0x%08x"), g.details_result);
     } else if (!g.choice_count) {
         uiDrawText(78, 300, 18, COLOR_MUTED,
-                   "No exportable content was returned.");
+                   TR("No exportable content was returned.", "Es wurden keine exportierbaren Inhalte gefunden."));
     } else {
         const int rows = 5;
         int first = (g.content_cursor / rows) * rows;
@@ -328,19 +328,19 @@ static void draw_details(void) {
                        content_choice_name(choice));
             if (choice->kind == CONTENT_GAME && choice->update_index >= 0) {
                 uiDrawText(128, y + 28, 14, COLOR_MUTED,
-                           "Base + installed update");
+                           TR("Base + installed update", "Basis + installiertes Update"));
             } else if (choice->kind == CONTENT_DLC &&
                        choice->update_index >= 0) {
                 uiDrawTextf(128, y + 28, 14, COLOR_MUTED,
-                            "DLC + update (v%u)  /  %s",
+                            TR("DLC + update (v%u)  /  %s", "DLC + Update (v%u)  /  %s"),
                             g.meta[choice->update_index].version,
                             storage_name(meta->storageID));
             } else if (choice->kind == CONTENT_BASE) {
                 uiDrawText(128, y + 28, 14, COLOR_MUTED,
-                           "Game card base");
+                           TR("Game card base", "Gamecard-Basis"));
             } else {
                 uiDrawTextf(128, y + 28, 14, COLOR_MUTED,
-                            "Version %u  /  %s", meta->version,
+                            TR("Version %u  /  %s", "Version %u  /  %s"), meta->version,
                             storage_name(meta->storageID));
             }
             uiDrawTextf(775 - uiTextWidth(14, "0000000000000000"), y + 17,
@@ -351,7 +351,7 @@ static void draw_details(void) {
             int page = g.content_cursor / rows + 1;
             int pages = (g.choice_count + rows - 1) / rows;
             uiDrawTextf(684, 583, 14, COLOR_SUBTLE,
-                        "Page %d of %d", page, pages);
+                        TR("Page %d of %d", "Seite %d von %d"), page, pages);
         }
     }
 
@@ -362,11 +362,11 @@ static void draw_details(void) {
     } else {
         uiFillRoundedRect(977, 374, 100, 100, 22, COLOR_PANEL_LIGHT);
         uiDrawText(1009, 399, 42, COLOR_SUBTLE, "?");
-        uiDrawText(951, 500, 16, COLOR_MUTED, "Icon unavailable");
+        uiDrawText(951, 500, 16, COLOR_MUTED, TR("Icon unavailable", "Icon nicht verfügbar"));
     }
 
-    draw_footer("D-Pad", "Select", "A", "Select", "X", "Continue",
-                "B", "Titles");
+    draw_footer("D-Pad", TR("Select", "Auswählen"), "A", TR("Select", "Auswählen"), "X", TR("Continue", "Weiter"),
+                "B", TR("Titles", "Titel"));
     draw_exit_hint();
     uiEndFrame();
 }
@@ -388,9 +388,9 @@ static void draw_option_row(int y, const char *label, const char *value,
 
 static const char *output_format_name(void) {
     switch (g.output_format) {
-        case OUTPUT_TAR: return "TAR archive";
-        case OUTPUT_NUP: return "NUP archive (Slowest)";
-        default: return "Extracted files";
+        case OUTPUT_TAR: return TR("TAR archive", "TAR-Archiv");
+        case OUTPUT_NUP: return TR("NUP archive (Slowest)", "NUP-Archiv (am langsamsten)");
+        default: return TR("Extracted files", "Extrahierte Dateien");
     }
 }
 
@@ -398,7 +398,7 @@ static const char *output_format_short_name(void) {
     switch (g.output_format) {
         case OUTPUT_TAR: return "TAR";
         case OUTPUT_NUP: return "NUP";
-        default: return "EXTRACTED";
+        default: return TR("EXTRACTED", "EXTRAHIERT");
     }
 }
 
@@ -421,41 +421,41 @@ static void draw_output(void) {
     Application *app = &g.applications[g.selected];
     const bool show_program = nup_program_selector_visible();
     const bool show_split = split_toggle_visible();
-    const char *destination = g.usb_enabled ? "USB" : g.ftp_enabled ? "FTP" : "SD card";
+    const char *destination = g.usb_enabled ? "USB" : g.ftp_enabled ? "FTP" : TR("SD card", "SD-Karte");
     const char *destination_description;
     if (g.usb_enabled) {
         destination_description = g.output_format == OUTPUT_EXTRACTED
-            ? "Browse extracted files over USB MTP."
+            ? TR("Browse extracted files over USB MTP.", "Extrahierte Dateien über USB-MTP durchsuchen.")
             : g.output_format == OUTPUT_TAR
-                ? "Stream a virtual TAR over USB MTP."
-                : "Stream a virtual NUP over USB MTP.";
+                ? TR("Stream a virtual TAR over USB MTP.", "Virtuelles TAR über USB-MTP streamen.")
+                : TR("Stream a virtual NUP over USB MTP.", "Virtuelles NUP über USB-MTP streamen.");
     } else if (g.ftp_enabled) {
         destination_description = !g.ftp_available
-            ? "No LAN network detected. FTP requires LAN."
+            ? TR("No LAN network detected. FTP requires LAN.", "Kein LAN erkannt. FTP benötigt eine LAN-Verbindung.")
             : g.output_format == OUTPUT_EXTRACTED
-                ? "Browse extracted files over FTP."
+                ? TR("Browse extracted files over FTP.", "Extrahierte Dateien über FTP durchsuchen.")
                 : g.output_format == OUTPUT_TAR
-                    ? "Stream a virtual TAR over FTP."
-                    : "Hash the content, then stream a virtual NUP to FTP.";
+                    ? TR("Stream a virtual TAR over FTP.", "Virtuelles TAR über FTP streamen.")
+                    : TR("Hash the content, then stream a virtual NUP to FTP.", "Inhalt hashen und virtuelles NUP per FTP streamen.");
     } else {
-        destination_description = "Export output to the SD Card.";
+        destination_description = TR("Export output to the SD Card.", "Export auf die SD-Karte schreiben.");
     }
-    draw_header("Output options");
+    draw_header(TR("Output options", "Ausgabeoptionen"));
     draw_panel(218, 132, 844, 472);
     uiDrawTextEllipsized(250, 158, 25, COLOR_TEXT,
-                         app->title[0] ? app->title : "Title unavailable", 760);
+                         app->title[0] ? app->title : TR("Title unavailable", "Titel nicht verfügbar"), 760);
     uiDrawTextf(250, 198, 16, COLOR_MUTED, "%d content item%s selected",
                 selected_content_count(), selected_content_count() == 1 ? "" : "s");
 
     const char *format_description = g.output_format == OUTPUT_EXTRACTED
-        ? "Copy ExeFS and RomFS as regular directories."
+        ? TR("Copy ExeFS and RomFS as regular directories.", "ExeFS und RomFS als normale Ordner kopieren.")
         : g.output_format == OUTPUT_TAR
-            ? "One uncompressed archive, prepared without hashing content."
-            : "One unencrypted NX package containing the selected content.";
-    draw_option_row(250, "Format", output_format_name(), format_description,
+            ? TR("One uncompressed archive, prepared without hashing content.", "Ein unkomprimiertes Archiv ohne vorheriges Hashen.")
+            : TR("One unencrypted NX package containing the selected content.", "Ein unverschlüsseltes NX-Paket mit den gewählten Inhalten.");
+    draw_option_row(250, TR("Format", "Format"), output_format_name(), format_description,
                     g.output_cursor == 0, 0, 0);
     bool ftp_unavailable = g.ftp_enabled && !g.ftp_available;
-    draw_option_row(360, "Destination", destination,
+    draw_option_row(360, TR("Destination", "Ziel"), destination,
                     destination_description,
                     g.output_cursor == 1,
                     ftp_unavailable ? COLOR_ERROR : 0,
@@ -470,80 +470,80 @@ static void draw_output(void) {
             ? g.nup_programs.runtime_ids[slot] : 0;
         if (runtime_id)
             snprintf(program_description, sizeof(program_description),
-                     "NUP packs one program (%016llX).",
+                     TR("NUP packs one program (%016llX).", "NUP packt ein Programm (%016llX)."),
                      (unsigned long long)runtime_id);
         else
             snprintf(program_description, sizeof(program_description),
-                     "NUP packs one program; choose which edition to export.");
-        draw_option_row(470, "Program", program_label, program_description,
+                     TR("NUP packs one program; choose which edition to export.", "NUP packt ein Programm; wähle die zu exportierende Edition."));
+        draw_option_row(470, TR("Program", "Programm"), program_label, program_description,
                         g.output_cursor == 2, 0, 0);
     } else if (show_split) {
-        draw_option_row(470, "Split large files",
-                        g.no_split_large_files ? "Off" : "On",
+        draw_option_row(470, TR("Split large files", "Große Dateien teilen"),
+                        g.no_split_large_files ? TR("Off", "Aus") : TR("On", "Ein"),
                         g.no_split_large_files
-                            ? "A file over 4 GiB fails on a FAT32 card, as before."
-                            : "A file over 4 GiB is written as <name>.00, .01, ...",
+                            ? TR("A file over 4 GiB fails on a FAT32 card, as before.", "Dateien über 4 GiB schlagen auf FAT32 wie bisher fehl.")
+                            : TR("A file over 4 GiB is written as <name>.00, .01, ...", "Dateien über 4 GiB werden als <Name>.00, .01, ... gespeichert."),
                         g.output_cursor == 2, 0, 0);
     }
     const int hint_y = (show_program || show_split) ? 574 : 482;
     if (g.output_format == OUTPUT_NUP && (g.ftp_enabled || g.usb_enabled))
         uiDrawText(278, hint_y, 15, COLOR_MUTED,
-                   "Virtual output requires one hashing pass before transfer begins.");
+                   TR("Virtual output requires one hashing pass before transfer begins.", "Virtuelle Ausgabe erfordert vor dem Start einen Hash-Durchlauf."));
     else if (g.output_format == OUTPUT_TAR && (g.ftp_enabled || g.usb_enabled))
         uiDrawText(278, hint_y, 15, COLOR_MUTED,
-                   "TAR is available after a quick file inventory; no hash pass needed.");
+                   TR("TAR is available after a quick file inventory; no hash pass needed.", "TAR ist nach schneller Dateierfassung ohne Hash-Durchlauf bereit."));
     else if (g.output_format == OUTPUT_EXTRACTED &&
              (g.ftp_enabled || g.usb_enabled))
         uiDrawText(278, hint_y, 15, COLOR_MUTED,
-                   "Files are read directly from the selected game content.");
+                   TR("Files are read directly from the selected game content.", "Dateien werden direkt aus dem gewählten Spielinhalt gelesen."));
 
-    draw_footer("D-Pad", "Select", "A / Left / Right", "Change",
-                "X", "Continue", "B", "Back");
+    draw_footer("D-Pad", TR("Select", "Auswählen"), "A / Left / Right", TR("Change", "Ändern"),
+                "X", TR("Continue", "Weiter"), "B", TR("Back", "Zurück"));
     draw_exit_hint();
     uiEndFrame();
 }
 
 static void draw_confirm(void) {
     Application *app = &g.applications[g.selected];
-    draw_header("Confirm dump");
+    draw_header(TR("Confirm dump", "Dump bestätigen"));
     draw_panel(218, 137, 844, 462);
     uiFillRoundedRect(250, 169, 56, 56, 28, UI_RGBA(83, 67, 34, 255));
     uiDrawText(270, 179, 28, COLOR_WARNING, "!");
-    uiDrawText(330, 164, 28, COLOR_TEXT, "Start this export?");
+    uiDrawText(330, 164, 28, COLOR_TEXT, TR("Start this export?", "Export jetzt starten?"));
     uiDrawTextEllipsized(330, 201, 18, COLOR_MUTED,
-                         app->title[0] ? app->title : "Title unavailable", 680);
+                         app->title[0] ? app->title : TR("Title unavailable", "Titel nicht verfügbar"), 680);
 
     if (nup_program_selector_visible()) {
         char program_label[64];
         format_nup_program_label(&g.nup_programs, current_nup_program_slot(),
                                  program_label, sizeof(program_label));
         uiDrawTextf(250, 256, 16, COLOR_SUBTLE,
-                    "CONTENT  /  %d SELECTED  /  %s  /  %s",
+                    TR("CONTENT  /  %d SELECTED  /  %s  /  %s", "INHALT  /  %d AUSGEWÄHLT  /  %s  /  %s"),
                     selected_content_count(), output_format_short_name(),
                     program_label);
     } else {
         uiDrawTextf(250, 256, 16, COLOR_SUBTLE,
-                    "CONTENT  /  %d SELECTED  /  %s",
+                    TR("CONTENT  /  %d SELECTED  /  %s", "INHALT  /  %d AUSGEWÄHLT  /  %s"),
                     selected_content_count(), output_format_short_name());
     }
-    uiDrawText(250, 286, 16, COLOR_SUBTLE, "DESTINATION");
+    uiDrawText(250, 286, 16, COLOR_SUBTLE, TR("DESTINATION", "ZIEL"));
     uiFillRoundedRect(250, 314, 780, 58, 9, COLOR_BACKGROUND);
     char output_name[256];
     char output_path[640];
     if (g.ftp_enabled)
         uiDrawText(270, 331, 17, COLOR_MUTED,
                    g.output_format == OUTPUT_EXTRACTED
-                       ? "Extracted files over FTP; no dump data is written to SD"
+                       ? TR("Extracted files over FTP; no dump data is written to SD", "Extrahierte Dateien per FTP; keine Dump-Daten auf die SD-Karte")
                        : g.output_format == OUTPUT_TAR
-                           ? "Virtual read-only TAR over FTP; no dump data is written to SD"
-                           : "Virtual read-only NUP over FTP; no dump data is written to SD");
+                           ? TR("Virtual read-only TAR over FTP; no dump data is written to SD", "Virtuelles Schreibschutz-TAR per FTP; keine Dump-Daten auf die SD-Karte")
+                           : TR("Virtual read-only NUP over FTP; no dump data is written to SD", "Virtuelles Schreibschutz-NUP per FTP; keine Dump-Daten auf die SD-Karte"));
     else if (g.usb_enabled)
         uiDrawText(270, 331, 17, COLOR_MUTED,
                    g.output_format == OUTPUT_EXTRACTED
-                       ? "Extracted files over USB; no dump data is written to SD"
+                       ? TR("Extracted files over USB; no dump data is written to SD", "Extrahierte Dateien per USB; keine Dump-Daten auf die SD-Karte")
                        : g.output_format == OUTPUT_TAR
-                           ? "Virtual read-only TAR over USB; no dump data is written to SD"
-                           : "Virtual read-only NUP over USB; no dump data is written to SD");
+                           ? TR("Virtual read-only TAR over USB; no dump data is written to SD", "Virtuelles Schreibschutz-TAR per USB; keine Dump-Daten auf die SD-Karte")
+                           : TR("Virtual read-only NUP over USB; no dump data is written to SD", "Virtuelles Schreibschutz-NUP per USB; keine Dump-Daten auf die SD-Karte"));
     else {
         build_output_name(app, "", output_name, sizeof(output_name));
         if (g.output_format == OUTPUT_EXTRACTED) {
@@ -563,95 +563,95 @@ static void draw_confirm(void) {
     }
 
     uiDrawText(250, 400, 19, COLOR_TEXT,
-               "Existing files with matching names will be replaced.");
+               TR("Existing files with matching names will be replaced.", "Bestehende Dateien mit gleichem Namen werden ersetzt."));
     uiDrawText(250, 434, 18, COLOR_MUTED,
-               "KaiDump never writes to game content or NAND.");
+               TR("KaiDump never writes to game content or NAND.", "KaiDump schreibt niemals auf Spielinhalte oder den NAND."));
     uiDrawText(250, 464, 18, COLOR_MUTED,
                g.ftp_enabled
-                   ? "The selected content remains mounted while FTP is running."
+                   ? TR("The selected content remains mounted while FTP is running.", "Die gewählten Inhalte bleiben aktiv, solange FTP läuft.")
                    : g.usb_enabled
-                       ? "The selected content remains mounted while USB is running."
-                   : "Make sure the SD card has enough free space.");
+                       ? TR("The selected content remains mounted while USB is running.", "Die gewählten Inhalte bleiben aktiv, solange USB läuft.")
+                   : TR("Make sure the SD card has enough free space.", "Stelle sicher, dass auf der SD-Karte genug freier Speicher ist."));
 
     uiFillRoundedRect(250, 514, 512, 54, 27, COLOR_ACCENT_DARK);
     uiDrawText(274, 530, 18, COLOR_SUCCESS,
-               "Press A to begin");
+               TR("Press A to begin", "A drücken zum Starten"));
 
-    draw_footer("A", "Start export", "B", "Cancel", NULL, NULL, NULL, NULL);
+    draw_footer("A", TR("Start export", "Export starten"), "B", TR("Cancel", "Abbrechen"), NULL, NULL, NULL, NULL);
     draw_exit_hint();
     uiEndFrame();
 }
 
 void draw_ftp(void) {
-    draw_header("FTP server");
+    draw_header(TR("FTP server", "FTP-Server"));
     draw_panel(218, 145, 844, 430);
     uiFillRoundedRect(250, 180, 112, 10, 5, COLOR_ACCENT);
-    uiDrawText(250, 220, 30, COLOR_TEXT, "Read-only FTP is running");
-    uiDrawText(250, 270, 16, COLOR_MUTED, "CONNECT TO");
+    uiDrawText(250, 220, 30, COLOR_TEXT, TR("Read-only FTP is running", "Schreibgeschützter FTP läuft"));
+    uiDrawText(250, 270, 16, COLOR_MUTED, TR("CONNECT TO", "VERBINDEN MIT"));
     uiFillRoundedRect(250, 300, 780, 62, 10, COLOR_BACKGROUND);
     uiDrawTextEllipsized(272, 320, 18, COLOR_SUCCESS,
-                         g.ftp_address[0] ? g.ftp_address : "Starting network...", 736);
+                         g.ftp_address[0] ? g.ftp_address : TR("Starting network...", "Starte Netzwerk..."), 736);
     uiDrawText(250, 400, 17, COLOR_MUTED,
-               g.status[0] ? g.status : "Waiting for an FTP client");
+               g.status[0] ? g.status : TR("Waiting for an FTP client", "Warte auf FTP-Client"));
     char bytes[48];
     format_size(bytes, sizeof(bytes), g.copied_bytes);
-    uiDrawTextf(250, 444, 17, COLOR_SUBTLE, "Transferred  %s", bytes);
+    uiDrawTextf(250, 444, 17, COLOR_SUBTLE, TR("Transferred  %s", "Übertragen  %s"), bytes);
     uiDrawText(250, 505, 16, COLOR_SUBTLE,
-               "Anonymous login is accepted. Upload and delete commands are disabled.");
+               TR("Anonymous login is accepted. Upload and delete commands are disabled.", "Anonymer Login erlaubt. Hochladen und Löschen sind deaktiviert."));
     uiDrawText(250, 531, 16, COLOR_SUBTLE,
-               "Set your FTP client to binary transfers; ASCII mode downloads are refused.");
-    draw_footer("B", "Stop server", NULL, NULL, NULL, NULL, NULL, NULL);
+               TR("Set your FTP client to binary transfers; ASCII mode downloads are refused.", "FTP-Client auf Binärmodus stellen; ASCII-Downloads werden abgelehnt."));
+    draw_footer("B", TR("Stop server", "Server stoppen"), NULL, NULL, NULL, NULL, NULL, NULL);
     uiEndFrame();
 }
 
 void draw_usb(void) {
     app_status_t status;
     status_snapshot(&status);
-    draw_header("USB transfer");
+    draw_header(TR("USB transfer", "USB-Übertragung"));
     draw_panel(218, 145, 844, 430);
     uiFillRoundedRect(250, 180, 112, 10, 5,
                       status.state == ST_ERROR ? COLOR_ERROR : COLOR_ACCENT);
 
-    const char *heading = "Waiting for a USB connection";
-    if (status.state == ST_CONNECTED) heading = "USB connected";
+    const char *heading = TR("Waiting for a USB connection", "Warte auf USB-Verbindung");
+    if (status.state == ST_CONNECTED) heading = TR("USB connected", "USB verbunden");
     else if (status.state == ST_SESSION)
-        heading = g.output_format == OUTPUT_NUP ? "NUP ready on USB"
-            : g.output_format == OUTPUT_TAR ? "TAR ready on USB"
-            : "Extracted files ready on USB";
+        heading = g.output_format == OUTPUT_NUP ? TR("NUP ready on USB", "NUP bereit über USB")
+            : g.output_format == OUTPUT_TAR ? TR("TAR ready on USB", "TAR bereit über USB")
+            : TR("Extracted files ready on USB", "Extrahierte Dateien bereit über USB");
     else if (status.state == ST_TRANSFER)
-        heading = g.output_format == OUTPUT_NUP ? "Transferring NUP over USB"
-            : g.output_format == OUTPUT_TAR ? "Transferring TAR over USB"
-            : "Transferring file over USB";
-    else if (status.state == ST_ERROR) heading = "USB could not start";
+        heading = g.output_format == OUTPUT_NUP ? TR("Transferring NUP over USB", "Übertrage NUP über USB")
+            : g.output_format == OUTPUT_TAR ? TR("Transferring TAR over USB", "Übertrage TAR über USB")
+            : TR("Transferring file over USB", "Übertrage Datei über USB");
+    else if (status.state == ST_ERROR) heading = TR("USB could not start", "USB konnte nicht gestartet werden");
     uiDrawText(250, 220, 30, COLOR_TEXT, heading);
 
-    uiDrawText(250, 270, 16, COLOR_MUTED, "DEVICE");
+    uiDrawText(250, 270, 16, COLOR_MUTED, TR("DEVICE", "GERÄT"));
     uiFillRoundedRect(250, 300, 780, 62, 10, COLOR_BACKGROUND);
     const char *usb_hint = g.output_format == OUTPUT_NUP
-        ? "KaiDump — open the NUP file from your computer"
+        ? TR("KaiDump — open the NUP file from your computer", "KaiDump — NUP-Datei vom PC öffnen")
         : g.output_format == OUTPUT_TAR
-            ? "KaiDump — open the TAR file from your computer"
-            : "KaiDump — browse extracted files from your computer";
+            ? TR("KaiDump — open the TAR file from your computer", "KaiDump — TAR-Datei vom PC öffnen")
+            : TR("KaiDump — browse extracted files from your computer", "KaiDump — extrahierte Dateien vom PC durchsuchen");
     uiDrawText(272, 320, 18, COLOR_SUCCESS, usb_hint);
 
     if (status.state == ST_ERROR) {
         uiDrawTextEllipsized(250, 400, 17, COLOR_ERROR,
                              status.error, 760);
     } else if (status.usb_speed_mps >= 1024) {
-        uiDrawText(250, 400, 17, COLOR_MUTED, "Link: USB 3 SuperSpeed");
+        uiDrawText(250, 400, 17, COLOR_MUTED, TR("Link: USB 3 SuperSpeed", "Verbindung: USB 3 SuperSpeed"));
     } else if (status.usb_speed_mps >= 512) {
-        uiDrawText(250, 400, 17, COLOR_MUTED, "Link: USB 2 High-Speed");
+        uiDrawText(250, 400, 17, COLOR_MUTED, TR("Link: USB 2 High-Speed", "Verbindung: USB 2 High-Speed"));
     } else {
         uiDrawText(250, 400, 17, COLOR_MUTED,
-                   "Connect a USB-C data cable to the computer");
+                   TR("Connect a USB-C data cable to the computer", "USB-C-Datenkabel mit dem PC verbinden"));
     }
 
     char bytes[48];
     format_size(bytes, sizeof(bytes), g.copied_bytes);
-    uiDrawTextf(250, 444, 17, COLOR_SUBTLE, "Transferred  %s", bytes);
+    uiDrawTextf(250, 444, 17, COLOR_SUBTLE, TR("Transferred  %s", "Übertragen  %s"), bytes);
     uiDrawText(250, 505, 16, COLOR_SUBTLE,
-               "The MTP device is read-only. No dump data is written to SD.");
-    draw_footer("B", "Stop USB", NULL, NULL, NULL, NULL, NULL, NULL);
+               TR("The MTP device is read-only. No dump data is written to SD.", "MTP-Gerät ist schreibgeschützt; keine Dump-Daten auf die SD-Karte."));
+    draw_footer("B", TR("Stop USB", "USB stoppen"), NULL, NULL, NULL, NULL, NULL, NULL);
     uiEndFrame();
 }
 
@@ -668,7 +668,7 @@ static void format_size(char *output, size_t size, u64 bytes) {
 }
 
 static void draw_result(void) {
-    draw_header("Dump result");
+    draw_header(TR("Dump result", "Dump-Ergebnis"));
     bool succeeded = R_SUCCEEDED(g.dump_result);
     bool cancelled = R_MODULE(g.dump_result) == Module_Libnx &&
                      R_DESCRIPTION(g.dump_result) == KAIDUMP_ERROR_CANCELED;
@@ -676,8 +676,8 @@ static void draw_result(void) {
                                       : (cancelled ? COLOR_WARNING : COLOR_ERROR);
     draw_panel(218, 150, 844, 418);
     uiFillRoundedRect(250, 185, 112, 10, 5, status_color);
-    uiDrawText(250, 225, 31, COLOR_TEXT, succeeded ? "Dump completed"
-               : (cancelled ? "Dump cancelled" : "Dump did not complete"));
+    uiDrawText(250, 225, 31, COLOR_TEXT, succeeded ? TR("Dump completed", "Dump abgeschlossen")
+               : (cancelled ? TR("Dump cancelled", "Dump abgebrochen") : TR("Dump did not complete", "Dump nicht abgeschlossen")));
     if (g.status[0])
         uiDrawTextEllipsized(250, 272, 19, COLOR_MUTED, g.status, 760);
 
@@ -686,22 +686,22 @@ static void draw_result(void) {
     uiFillRoundedRect(250, 330, 370, 106, 12, COLOR_PANEL_LIGHT);
     uiDrawText(274, 350, 16, COLOR_MUTED,
                g.progress_files_label[0]
-                   ? g.progress_files_label : "FILES COPIED");
+                   ? g.progress_files_label : TR("FILES COPIED", "DATEIEN KOPIERT"));
     uiDrawTextf(274, 382, 29, COLOR_TEXT, "%llu",
                 (unsigned long long)g.copied_files);
     uiFillRoundedRect(650, 330, 380, 106, 12, COLOR_PANEL_LIGHT);
     uiDrawText(674, 350, 16, COLOR_MUTED,
                g.progress_bytes_label[0]
-                   ? g.progress_bytes_label : "DATA COPIED");
+                   ? g.progress_bytes_label : TR("DATA COPIED", "DATEN KOPIERT"));
     uiDrawText(674, 382, 29, COLOR_TEXT, bytes);
 
     if (!succeeded)
         uiDrawTextf(250, 482, 16, COLOR_SUBTLE,
-                    "Result 0x%08x  /  module %u  /  description %u",
+                    TR("Result 0x%08x  /  module %u  /  description %u", "Ergebnis 0x%08x  /  Modul %u  /  Beschreibung %u"),
                     g.dump_result, R_MODULE(g.dump_result),
                     R_DESCRIPTION(g.dump_result));
 
-    draw_footer("A / B", "Back to details", NULL, NULL, NULL, NULL,
+    draw_footer("A / B", TR("Back to details", "Zurück zu Details"), NULL, NULL, NULL, NULL,
                 NULL, NULL);
     draw_exit_hint();
     uiEndFrame();
@@ -735,9 +735,9 @@ u64 buttons_pressed(PadState *pad) {
 
 void progress_set_labels(const char *files, const char *bytes) {
     snprintf(g.progress_files_label, sizeof(g.progress_files_label), "%s",
-             files && files[0] ? files : "FILES COPIED");
+             files && files[0] ? files : TR("FILES COPIED", "DATEIEN KOPIERT"));
     snprintf(g.progress_bytes_label, sizeof(g.progress_bytes_label), "%s",
-             bytes && bytes[0] ? bytes : "DATA COPIED");
+             bytes && bytes[0] ? bytes : TR("DATA COPIED", "DATEN KOPIERT"));
 }
 
 void progress_begin(const char *detail) {
@@ -792,25 +792,25 @@ void draw_progress(const char *relative) {
     g.progress_last_frame_tick = now;
     u64 elapsed_ms = armTicksToNs(now - g.progress_started_tick) / 1000000ULL;
 
-    draw_header("Dumping title contents");
+    draw_header(TR("Dumping title contents", "Dumper Titelinhalte"));
     Application *app = &g.applications[g.selected];
     draw_panel(160, 140, 960, 424);
-    uiDrawText(198, 176, 28, COLOR_TEXT, "Copying title contents");
+    uiDrawText(198, 176, 28, COLOR_TEXT, TR("Copying title contents", "Kopiere Titelinhalte"));
     uiDrawTextEllipsized(198, 216, 18, COLOR_MUTED,
-                         app->title[0] ? app->title : "Title unavailable", 820);
+                         app->title[0] ? app->title : TR("Title unavailable", "Titel nicht verfügbar"), 820);
 
     char bytes[48];
     format_size(bytes, sizeof(bytes), g.copied_bytes);
     uiFillRoundedRect(198, 278, 410, 102, 12, COLOR_PANEL_LIGHT);
     uiDrawText(222, 298, 16, COLOR_MUTED,
                g.progress_files_label[0]
-                   ? g.progress_files_label : "FILES COPIED");
+                   ? g.progress_files_label : TR("FILES COPIED", "DATEIEN KOPIERT"));
     uiDrawTextf(222, 330, 28, COLOR_TEXT, "%llu",
                 (unsigned long long)g.copied_files);
     uiFillRoundedRect(628, 278, 454, 102, 12, COLOR_PANEL_LIGHT);
     uiDrawText(652, 298, 16, COLOR_MUTED,
                g.progress_bytes_label[0]
-                   ? g.progress_bytes_label : "DATA COPIED");
+                   ? g.progress_bytes_label : TR("DATA COPIED", "DATEN KOPIERT"));
     uiDrawText(652, 330, 28, COLOR_TEXT, bytes);
 
     const int bar_width = 884;
@@ -845,15 +845,15 @@ void draw_progress(const char *relative) {
         int activity = phase <= travel ? phase : travel * 2 - phase;
         uiFillRoundedRect(198 + activity, 414, activity_width, 10, 5,
                           COLOR_ACCENT);
-        uiDrawText(1082 - uiTextWidth(15, "Preparing"), 390, 15,
-                   COLOR_MUTED, "Preparing");
+        uiDrawText(1082 - uiTextWidth(15, TR("Preparing", "Vorbereiten")), 390, 15,
+                   COLOR_MUTED, TR("Preparing", "Vorbereiten"));
     }
     uiDrawTextEllipsized(198, 451, 17, COLOR_MUTED,
-                         g.progress_detail[0] ? g.progress_detail : "Preparing...",
+                         g.progress_detail[0] ? g.progress_detail : TR("Preparing...", "Vorbereiten..."),
                          884);
     uiDrawText(198, 508, 16, COLOR_SUBTLE,
-               "Press B to cancel. Partial output will be kept.");
-    draw_footer("B", "Cancel dump", NULL, NULL, NULL, NULL, NULL, NULL);
+               TR("Press B to cancel. Partial output will be kept.", "B zum Abbrechen drücken. Teilweise Daten bleiben erhalten."));
+    draw_footer("B", TR("Cancel dump", "Dump abbrechen"), NULL, NULL, NULL, NULL, NULL, NULL);
     uiEndFrame();
 }
 
