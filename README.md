@@ -115,4 +115,8 @@ KaiDump uses parts of
 included code is covered by the ISC license in
 [`licenses/OunceMTP-ISC.txt`](licenses/OunceMTP-ISC.txt).
 
+
+* **Original Author:** BlafKing (original `KaiDump` concept and codebase)
+* **Upstream Fork:** `kraibse/KaiDump` (base fork for this build)
+
 Thanks to the kaiHEN, libounce, hbloader, and homebrew communities for making this project possible!
