@@ -1,3 +1,4 @@
+#include "i18n.h"
 #ifndef KAIDUMP_APP_INTERNAL_H
 #define KAIDUMP_APP_INTERNAL_H
 
