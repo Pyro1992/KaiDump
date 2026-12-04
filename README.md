@@ -14,6 +14,12 @@ not modify games or NAND.
 - Base game, update, and DLC selection
 - Extracted files, TAR archives, and NUP packages
 - Export to SD card, FTP, or USB
+- NUP Splitter (FAT32 / >4000 MB Dump Split)
+- ASCII Fix: Sanitizes non-ASCII / special characters like in Pokémon titles and related dump metadata or paths so tools, scripts, and file systems do not choke on unexpected characters.
+
+Prevents encoding and path issues: Replaces or strips problematic non-ASCII characters cleanly.
+
+Safer tooling & storage: Reduces crashes, broken paths, and parsing errors during dump processing and transfers.
 
 TAR is the quickest single-file format. NUP takes longer to prepare because it
 needs to inspect and hash every file first.
